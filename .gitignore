@@ -1,0 +1,29 @@
+# .NET build output
+**/bin/
+**/obj/
+backend/publish/
+
+# Local application data and SQLite files
+*.db-shm
+*.db-wal
+
+# Frontend dependencies and build output
+frontend/node_modules/
+frontend/dist/
+/dist/
+
+# Per-machine environment overrides (keep .env.development and .env.production templates)
+**/.env.*.local
+
+# Tauri and Rust build output
+frontend/src-tauri/target/
+
+# IDE and operating system files
+.vs/
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.user
+*.suo
+.DS_Store
+Thumbs.db
