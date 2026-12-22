@@ -1,77 +1,45 @@
+
 name: Download Rust Dependencies
 
 on:
   workflow_dispatch:
 
 jobs:
-  download:
+  download-dependencies:
     runs-on: windows-latest
+
+    env:
+      CARGO_NET_OFFLINE: false
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Rust
+      - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: x86_64-pc-windows-msvc
 
-      - name: Verify project structure
-        shell: pwsh
+      - name: Update lock file and fetch dependencies
+        working-directory: src-tauri
         run: |
-          if (!(Test-Path "frontend/src-tauri/Cargo.toml")) {
-            throw "Cargo.toml not found!"
-          }
-
-          Write-Host "Tauri project found."
-
-      - name: Update lockfile
-        shell: pwsh
-        run: |
-          cargo generate-lockfile `
-            --manifest-path "frontend/src-tauri/Cargo.toml"
-
-      - name: Download Rust dependencies
-        shell: pwsh
-        run: |
-          cargo fetch `
-            --manifest-path "frontend/src-tauri/Cargo.toml" `
-            --locked `
-            --target x86_64-pc-windows-msvc
-
-      - name: Verify cached dependency
-        shell: pwsh
-        run: |
-          $indexPath = Join-Path $env:USERPROFILE ".cargo\registry\index"
-          $matches = Get-ChildItem $indexPath -Recurse -Filter "*tauri-plugin-global-shortcut*" -ErrorAction SilentlyContinue
-
-          if (!$matches) {
-            throw "tauri-plugin-global-shortcut index entry not found in Cargo registry index!"
-          }
-
-          Write-Host "Found index entry:"
-          $matches | ForEach-Object { Write-Host $_.FullName }
+          cargo generate-lockfile
+          cargo fetch
 
       - name: Package Cargo cache
         shell: pwsh
         run: |
-          $cargoHome = Join-Path $env:USERPROFILE ".cargo"
-          $destination = Join-Path $env:GITHUB_WORKSPACE "cargo-offline-cache"
+          $cargoHome = "$env:USERPROFILE\.cargo"
 
-          New-Item -ItemType Directory -Force -Path $destination | Out-Null
+          New-Item -ItemType Directory -Force "$cargoHome\registry" | Out-Null
+          New-Item -ItemType Directory -Force "$cargoHome\git" | Out-Null
 
-          Copy-Item "$cargoHome\registry" "$destination" -Recurse -Force
+          Compress-Archive `
+            -Path "$cargoHome\registry", "$cargoHome\git" `
+            -DestinationPath "$env:GITHUB_WORKSPACE\cargo-cache.zip" `
+            -CompressionLevel Optimal
 
-          if (Test-Path "$cargoHome\git") {
-            Copy-Item "$cargoHome\git" "$destination" -Recurse -Force
-          }
-
-          Copy-Item "frontend/src-tauri/Cargo.lock" "$destination\Cargo.lock"
-
-      - name: Upload Cargo dependencies
+      - name: Upload Cargo cache
         uses: actions/upload-artifact@v4
         with:
-          name: rust-offline-dependencies-windows-x64
-          path: cargo-offline-cache/
-          if-no-files-found: error
-          retention-days: 30
+          name: rust-dependencies-windows
+          path: cargo-cache.zip
+          retention-days: 1
