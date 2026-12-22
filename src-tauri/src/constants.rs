@@ -1,5 +1,10 @@
-pub const GLOBAL_SHORTCUTS: [&str; 2] = ["F10", "CTRL+ALT+X"];
-pub const CAPTURE_SHORTCUT: &str = "F6";
+pub const CAPTURE_SHORTCUTS: [&str; 2] = ["F7", "CTRL+ALT+C"];
+pub const PANEL_TOGGLE_SHORTCUT: &str = "CTRL+ALT+P";
+pub const REGISTERED_SHORTCUTS: [&str; 3] = [
+    CAPTURE_SHORTCUTS[0],
+    CAPTURE_SHORTCUTS[1],
+    PANEL_TOGGLE_SHORTCUT,
+];
 pub const MAIN_WINDOW_LABEL: &str = "main";
 pub const LOADING_INDICATOR_WINDOW_LABEL: &str = "cursor-loading";
 pub const SEARCH_FOCUS_EVENT: &str = "focus-search-input";

@@ -15,7 +15,9 @@ use std::{
 use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, WebviewWindow};
 
 #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux"))]
-use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Shortcut, ShortcutState};
+use tauri_plugin_global_shortcut::{
+    Code, GlobalShortcutExt, Modifiers, Shortcut, ShortcutState,
+};
 
 #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux"))]
 use serde::Serialize;
@@ -605,7 +607,14 @@ fn set_loading_indicator(active: bool, app: AppHandle) -> Result<(), String> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let capture_shortcut_id = Shortcut::new(None, Code::F6).id();
+    #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux"))]
+    let capture_shortcut_ids = [
+        Shortcut::new(None, Code::F7).id(),
+        Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), Code::KeyC).id(),
+    ];
+    #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux"))]
+    let panel_toggle_shortcut_id =
+        Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), Code::KeyP).id();
     let builder = tauri::Builder::default()
         .manage(CaptureWindowState::default())
         .manage(LoadingIndicatorState::default());
@@ -617,10 +626,13 @@ pub fn run() {
                 if event.state() != ShortcutState::Pressed {
                     return;
                 }
-                if shortcut.id() == capture_shortcut_id {
+                if capture_shortcut_ids.contains(&shortcut.id()) {
                     if let Err(error) = app.emit(constants::SCREEN_CAPTURE_EVENT, ()) {
                         log::error!("{}: {error}", constants::SCREEN_CAPTURE_EVENT_ERROR);
                     }
+                    return;
+                }
+                if shortcut.id() != panel_toggle_shortcut_id {
                     return;
                 }
 
@@ -673,21 +685,13 @@ pub fn run() {
             }
 
             #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux"))]
-            for shortcut in constants::GLOBAL_SHORTCUTS {
+            for shortcut in constants::REGISTERED_SHORTCUTS {
                 if let Err(error) = app.global_shortcut().register(shortcut) {
                     log::error!(
                         "{} ({shortcut}): {error}",
                         constants::SHORTCUT_REGISTRATION_ERROR
                     );
                 }
-            }
-            #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux"))]
-            if let Err(error) = app.global_shortcut().register(constants::CAPTURE_SHORTCUT) {
-                log::error!(
-                    "{} ({}): {error}",
-                    constants::SHORTCUT_REGISTRATION_ERROR,
-                    constants::CAPTURE_SHORTCUT
-                );
             }
 
             Ok(())

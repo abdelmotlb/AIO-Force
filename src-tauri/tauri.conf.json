@@ -24,7 +24,8 @@
         "alwaysOnTop": false,
         "skipTaskbar": false,
         "shadow": false,
-        "fullscreen": false
+        "fullscreen": false,
+        "devtools": true
       },
       {
         "label": "cursor-loading",
