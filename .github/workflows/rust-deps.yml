@@ -1,4 +1,3 @@
-
 name: Download Rust Dependencies
 
 on:
@@ -26,6 +25,12 @@ jobs:
 
           Write-Host "Tauri project found."
 
+      - name: Update lockfile
+        shell: pwsh
+        run: |
+          cargo generate-lockfile `
+            --manifest-path "frontend/src-tauri/Cargo.toml"
+
       - name: Download Rust dependencies
         shell: pwsh
         run: |
@@ -33,6 +38,19 @@ jobs:
             --manifest-path "frontend/src-tauri/Cargo.toml" `
             --locked `
             --target x86_64-pc-windows-msvc
+
+      - name: Verify cached dependency
+        shell: pwsh
+        run: |
+          $indexPath = Join-Path $env:USERPROFILE ".cargo\registry\index"
+          $matches = Get-ChildItem $indexPath -Recurse -Filter "*tauri-plugin-global-shortcut*" -ErrorAction SilentlyContinue
+
+          if (!$matches) {
+            throw "tauri-plugin-global-shortcut index entry not found in Cargo registry index!"
+          }
+
+          Write-Host "Found index entry:"
+          $matches | ForEach-Object { Write-Host $_.FullName }
 
       - name: Package Cargo cache
         shell: pwsh
