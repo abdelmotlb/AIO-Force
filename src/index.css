@@ -1,0 +1,67 @@
+@import '@fontsource/manrope/400.css';
+@import '@fontsource/manrope/500.css';
+@import '@fontsource/manrope/600.css';
+@import '@fontsource/manrope/700.css';
+@import '@fontsource/manrope/800.css';
+
+:root {
+  --font-ui: 'Manrope', 'Avenir Next', sans-serif;
+  --graphite: #242a2e;
+  --graphite-deep: #171d21;
+  --graphite-light: #343c41;
+  --silver: #b7c0c5;
+  --silver-muted: #8d999f;
+  --amber: #e7a33e;
+  --amber-bright: #ffc15b;
+  --amber-muted: #604d31;
+  --line: rgba(190, 201, 207, 0.24);
+  --ink: #f0f2f2;
+  --muted: #aeb8bc;
+  --error: #ff9a79;
+  --success: #48c774;
+  font-family: var(--font-ui);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  color: var(--ink);
+  background: transparent;
+  font-weight: 400;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+}
+
+html,
+body {
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+}
+
+body {
+  background: transparent;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--amber-bright);
+  outline-offset: 2px;
+}
