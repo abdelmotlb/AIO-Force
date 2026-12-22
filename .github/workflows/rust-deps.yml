@@ -8,9 +8,6 @@ jobs:
   download-dependencies:
     runs-on: windows-latest
 
-    env:
-      CARGO_NET_OFFLINE: false
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -20,6 +17,7 @@ jobs:
 
       - name: Update lock file and fetch dependencies
         working-directory: src-tauri
+        shell: pwsh
         run: |
           cargo generate-lockfile
           cargo fetch
