@@ -17,49 +17,40 @@ jobs:
         with:
           targets: x86_64-pc-windows-msvc
 
-      - name: Verify Rust
+      - name: Verify project structure
+        shell: pwsh
         run: |
-          rustc --version
-          cargo --version
+          if (!(Test-Path "frontend/src-tauri/Cargo.toml")) {
+            throw "Cargo.toml not found!"
+          }
 
-      - name: Download all Rust dependencies
-        working-directory: src-tauri
-        run: cargo fetch --locked --target x86_64-pc-windows-msvc
-        env:
-          CARGO_NET_OFFLINE: false
+          Write-Host "Tauri project found."
+
+      - name: Download Rust dependencies
+        shell: pwsh
+        run: |
+          cargo fetch `
+            --manifest-path "frontend/src-tauri/Cargo.toml" `
+            --locked `
+            --target x86_64-pc-windows-msvc
 
       - name: Package Cargo cache
         shell: pwsh
         run: |
-          $cargoHome = if ($env:CARGO_HOME) {
-              $env:CARGO_HOME
-          } else {
-              Join-Path $env:USERPROFILE ".cargo"
-          }
-
+          $cargoHome = Join-Path $env:USERPROFILE ".cargo"
           $destination = Join-Path $env:GITHUB_WORKSPACE "cargo-offline-cache"
 
           New-Item -ItemType Directory -Force -Path $destination | Out-Null
 
-          # Copy downloaded crates and registry indexes
-          if (Test-Path "$cargoHome\registry") {
-              Copy-Item "$cargoHome\registry" `
-                  -Destination $destination -Recurse -Force
-          }
+          Copy-Item "$cargoHome\registry" "$destination" -Recurse -Force
 
-          # Copy Git-based dependencies, if any
           if (Test-Path "$cargoHome\git") {
-              Copy-Item "$cargoHome\git" `
-                  -Destination $destination -Recurse -Force
+            Copy-Item "$cargoHome\git" "$destination" -Recurse -Force
           }
 
-          # Include the lockfile for reproducible offline builds
-          Copy-Item "src-tauri\Cargo.lock" `
-              -Destination "$destination\Cargo.lock"
+          Copy-Item "frontend/src-tauri/Cargo.lock" "$destination\Cargo.lock"
 
-          Write-Host "Cargo cache packaged successfully."
-
-      - name: Upload offline Rust dependencies
+      - name: Upload Cargo dependencies
         uses: actions/upload-artifact@v4
         with:
           name: rust-offline-dependencies-windows-x64
