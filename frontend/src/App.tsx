@@ -6,6 +6,7 @@ import { Check, ChevronDown, ChevronUp, GripVertical, LoaderCircle, Trash2 } fro
 import logo from './assets/logo.png'
 import switchToAdditionMode from './assets/switch-to-addition-mode.png'
 import switchToSearchMode from './assets/switch-to-search-mode.png'
+import ScreenCapture from './components/ScreenCapture'
 import {
 	ADD_STATUS,
 	ADD_SUCCESS_DURATION_MS,
@@ -17,6 +18,8 @@ import {
 	APP_TEXT,
 	API_URL,
 	BUTTON_TYPE,
+	CAPTURE_RESIZE_PAUSE_EVENT,
+	CAPTURE_RESIZE_RESUME_EVENT,
 	COPY_FEEDBACK_DURATION_MS,
 	DECORATIVE_ICON_HIDDEN,
 	DELETE_ICON_SIZE,
@@ -97,7 +100,9 @@ function App() {
 
 		const tauriWindow = getCurrentWindow()
 		let lastSize = EMPTY_STRING
+		let captureActive = false
 		const resizeWindowToContent = () => {
+			if (captureActive) return
 			const bounds = appElement.getBoundingClientRect()
 			const width = Math.ceil(bounds.width)
 			const height = Math.min(Math.ceil(bounds.height), MAX_WINDOW_HEIGHT)
@@ -108,11 +113,24 @@ function App() {
 				console.error(APP_TEXT.windowResizeError, error)
 			})
 		}
+		const pauseContentResize = () => {
+			captureActive = true
+		}
+		const resumeContentResize = () => {
+			captureActive = false
+			resizeWindowToContent()
+		}
 
+		window.addEventListener(CAPTURE_RESIZE_PAUSE_EVENT, pauseContentResize)
+		window.addEventListener(CAPTURE_RESIZE_RESUME_EVENT, resumeContentResize)
 		const observer = new ResizeObserver(resizeWindowToContent)
 		observer.observe(appElement)
 		resizeWindowToContent()
-		return () => observer.disconnect()
+		return () => {
+			observer.disconnect()
+			window.removeEventListener(CAPTURE_RESIZE_PAUSE_EVENT, pauseContentResize)
+			window.removeEventListener(CAPTURE_RESIZE_RESUME_EVENT, resumeContentResize)
+		}
 	}, [])
 
 	useEffect(() => {
@@ -520,6 +538,7 @@ function App() {
 				  )}
 				</section>
 			)}
+			<ScreenCapture />
 		</main>
 	)
 }
