@@ -35,6 +35,7 @@ struct CaptureFrame {
 struct CaptureWindowSnapshot {
     was_visible: bool,
     was_focused: bool,
+    was_minimized: bool,
     previous_foreground_window: isize,
 }
 
@@ -374,7 +375,16 @@ fn restore_capture_window_inner(window: &WebviewWindow, app: &AppHandle) -> Resu
 
     if let Some(snapshot) = snapshot {
         if snapshot.was_visible {
-            if snapshot.was_focused {
+            if snapshot.was_minimized {
+                if let Err(error) = window.minimize() {
+                    errors.push(error.to_string());
+                }
+                if let Err(error) =
+                    restore_foreground_window(snapshot.previous_foreground_window)
+                {
+                    errors.push(error);
+                }
+            } else if snapshot.was_focused {
                 if let Err(error) = window.set_focus() {
                     errors.push(error.to_string());
                 }
@@ -385,6 +395,8 @@ fn restore_capture_window_inner(window: &WebviewWindow, app: &AppHandle) -> Resu
             }
         } else if let Err(error) = window.hide() {
             errors.push(error.to_string());
+        } else if let Err(error) = restore_foreground_window(snapshot.previous_foreground_window) {
+            errors.push(error);
         }
     }
 
@@ -424,6 +436,9 @@ async fn capture_screen(window: WebviewWindow, app: AppHandle) -> Result<Capture
         was_focused: window
             .is_focused()
             .map_err(|error| format!("{}: {error}", constants::WINDOW_FOCUS_CHECK_ERROR))?,
+        was_minimized: window
+            .is_minimized()
+            .map_err(|error| format!("{}: {error}", constants::WINDOW_MINIMIZED_CHECK_ERROR))?,
         previous_foreground_window: foreground_window_handle(),
     };
     {
@@ -613,8 +628,10 @@ pub fn run() {
         Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), Code::KeyC).id(),
     ];
     #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux"))]
-    let panel_toggle_shortcut_id =
-        Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), Code::KeyP).id();
+    let panel_toggle_shortcut_ids = [
+        Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), Code::KeyP).id(),
+        Shortcut::new(None, Code::F10).id(),
+    ];
     let builder = tauri::Builder::default()
         .manage(CaptureWindowState::default())
         .manage(LoadingIndicatorState::default());
@@ -632,7 +649,7 @@ pub fn run() {
                     }
                     return;
                 }
-                if shortcut.id() != panel_toggle_shortcut_id {
+                if !panel_toggle_shortcut_ids.contains(&shortcut.id()) {
                     return;
                 }
 
