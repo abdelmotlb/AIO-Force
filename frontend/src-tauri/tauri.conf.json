@@ -59,7 +59,8 @@
         "fullscreen": false,
         "center": true,
         "focus": true,
-        "transparent": true
+        "transparent": true,
+        "devtools": true
       }
     ],
     "security": {
