@@ -43,6 +43,23 @@
         "focus": false,
         "focusable": false,
         "transparent": true
+      },
+      {
+        "label": "ocr-result",
+        "title": "OCR Result",
+        "url": "index.html?window=ocr-result",
+        "width": 480,
+        "height": 360,
+        "resizable": false,
+        "visible": false,
+        "decorations": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "shadow": false,
+        "fullscreen": false,
+        "center": true,
+        "focus": true,
+        "transparent": true
       }
     ],
     "security": {

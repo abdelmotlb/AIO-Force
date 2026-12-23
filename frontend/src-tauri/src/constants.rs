@@ -7,6 +7,7 @@ pub const REGISTERED_SHORTCUTS: [&str; 4] = [
     PANEL_TOGGLE_SHORTCUT,
     F10_PANEL_TOGGLE_SHORTCUT,
 ];
+
 pub const MAIN_WINDOW_LABEL: &str = "main";
 pub const LOADING_INDICATOR_WINDOW_LABEL: &str = "cursor-loading";
 pub const SEARCH_FOCUS_EVENT: &str = "focus-search-input";
@@ -73,3 +74,4 @@ pub const ERROR_DETAILS_SEPARATOR: &str = "; ";
 pub const BASE64_PADDING: char = '=';
 pub const BASE64_LOOKUP: &[u8; 64] =
     b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+

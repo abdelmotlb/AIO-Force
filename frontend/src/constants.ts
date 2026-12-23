@@ -101,6 +101,45 @@ export const OCR_TEXT_FIELD = 'text'
 export const OCR_CONTENT_TYPE = 'image/png'
 export const CANVAS_CONTEXT_2D = '2d'
 export const PNG_IMAGE_FORMAT = OCR_CONTENT_TYPE
+export const OCR_RESULT_WINDOW_QUERY = 'window'
+export const OCR_RESULT_WINDOW_VALUE = 'ocr-result'
+export const OCR_RESULT_WINDOW_LABEL = 'ocr-result'
+export const OCR_RESULT_UPDATE_EVENT = 'ocr-result-updated'
+export const OCR_RESULT_STATUS = {
+  loading: 'loading',
+  success: 'success',
+  error: 'error',
+} as const
+export type OcrResultUpdate =
+  | { status: typeof OCR_RESULT_STATUS.loading }
+  | { status: typeof OCR_RESULT_STATUS.success; text: string }
+  | { status: typeof OCR_RESULT_STATUS.error; message: string }
+export const OCR_RESULT_WINDOW_TITLE = 'نتيجة التعرف الضوئي'
+export const OCR_RESULT_LOADING_LABEL = 'جارٍ التعرف على النص...'
+export const OCR_RESULT_TEXTAREA_LABEL = 'النص المستخرج'
+export const OCR_RESULT_COPY_AND_CLOSE_TEXT = 'نسخ وإغلاق'
+export const OCR_RESULT_SHORTCUT_HINT = 'Ctrl+Enter'
+export const OCR_RESULT_MOVE_LABEL = 'تحريك النافذة'
+export const OCR_RESULT_CLOSE_LABEL = 'إغلاق نافذة النص المستخرج'
+export const OCR_RESULT_COPY_ERROR = 'تعذر نسخ النص المستخرج.'
+export const OCR_RESULT_CLOSE_ERROR = 'تم نسخ النص لكن تعذر إغلاق النافذة.'
+export const OCR_RESULT_WINDOW_ERROR = 'Failed to update the OCR result window.'
+export const OCR_RESULT_WINDOW_NOT_FOUND_ERROR = 'The OCR result window was not found.'
+export const OCR_RESULT_FAILURE_TEXT = 'تعذر معالجة النص المستخرج.'
+export const OCR_RESULT_LITERAL_NEWLINE = '\\n'
+export const OCR_RESULT_TEXT_SPACE = ' '
+export const OCR_RESULT_ARABIC_TASHKEEL_PATTERN = /[\u064B-\u0652\u0670]/g
+export const OCR_RESULT_WINDOW_CLASS = 'ocr-result-window'
+export const OCR_RESULT_LOADING_CLASS = 'ocr-result-loading'
+export const OCR_RESULT_HEADER_CLASS = 'ocr-result-header'
+export const OCR_RESULT_DRAG_HANDLE_CLASS = 'ocr-result-drag-handle'
+export const OCR_RESULT_CLOSE_BUTTON_CLASS = 'ocr-result-close-button'
+export const OCR_RESULT_TEXTAREA_CLASS = 'ocr-result-textarea'
+export const OCR_RESULT_ACTIONS_CLASS = 'ocr-result-actions'
+export const OCR_RESULT_COPY_BUTTON_CLASS = 'ocr-result-copy-button'
+export const OCR_RESULT_ERROR_CLASS = 'ocr-result-error'
+export const OCR_RESULT_ICON_SIZE = 20
+export const OCR_RESULT_LOADING_ICON_SIZE = 32
 export const CAPTURE_OVERLAY_ROLE = 'application'
 export const CAPTURE_SOURCE_IMAGE_ALT = ''
 export const CAPTURE_IMAGE_DRAG_DISABLED = false

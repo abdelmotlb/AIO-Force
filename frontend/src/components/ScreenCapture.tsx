@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
 import { invoke, isTauri } from '@tauri-apps/api/core'
-import { listen } from '@tauri-apps/api/event'
+import { emitTo, listen } from '@tauri-apps/api/event'
+import { WebviewWindow } from '@tauri-apps/api/webviewWindow'
 import {
 	CAPTURE_CANCEL_BUTTON_CLASS,
 	CAPTURE_EMPTY_SELECTION,
@@ -35,12 +36,20 @@ import {
 	OCR_FILE_FIELD,
 	OCR_FILE_NAME,
 	OCR_MAX_FILE_SIZE_BYTES,
+	OCR_RESULT_ARABIC_TASHKEEL_PATTERN,
+	OCR_RESULT_FAILURE_TEXT,
+	OCR_RESULT_LITERAL_NEWLINE,
+	OCR_RESULT_STATUS,
+	OCR_RESULT_TEXT_SPACE,
+	OCR_RESULT_UPDATE_EVENT,
+	OCR_RESULT_WINDOW_ERROR,
+	OCR_RESULT_WINDOW_LABEL,
+	OCR_RESULT_WINDOW_NOT_FOUND_ERROR,
 	PNG_IMAGE_FORMAT,
 	RESTORE_CAPTURE_COMMAND,
 	SCREEN_CAPTURE_CANCEL_TEXT,
 	SCREEN_CAPTURE_CANCEL_ERROR,
 	SCREEN_CAPTURE_CAPTURE_ERROR,
-	SCREEN_CAPTURE_CLIPBOARD_ERROR,
 	SCREEN_CAPTURE_CROP_CONTEXT_ERROR,
 	SCREEN_CAPTURE_DECODE_ERROR,
 	SCREEN_CAPTURE_FAILURE_CLIPBOARD_ERROR,
@@ -49,7 +58,6 @@ import {
 	SCREEN_CAPTURE_IMAGE_ERROR,
 	SCREEN_CAPTURE_LISTENER_ERROR,
 	SCREEN_CAPTURE_LOAD_TEXT,
-	SCREEN_CAPTURE_LOADING_ERROR,
 	SCREEN_CAPTURE_OCR_ERROR,
 	SCREEN_CAPTURE_RESPONSE_ERROR,
 	SCREEN_CAPTURE_RESTORE_ERROR,
@@ -58,7 +66,7 @@ import {
 	CAPTURE_SOURCE_IMAGE_ALT,
 	OCR_SUCCESS_FIELD,
 	OCR_TEXT_FIELD,
-	LOADING_INDICATOR_COMMAND,
+	type OcrResultUpdate,
 } from '../constants'
 
 type CaptureFrame = {
@@ -199,6 +207,26 @@ function getOcrText(response: unknown): string {
 	return response[OCR_TEXT_FIELD]
 }
 
+function postProcessOcrText(text: string): string {
+	return text
+		.replaceAll(OCR_RESULT_LITERAL_NEWLINE, OCR_RESULT_TEXT_SPACE)
+		.replace(OCR_RESULT_ARABIC_TASHKEEL_PATTERN, EMPTY_STRING)
+}
+
+async function updateOcrResultWindow(update: OcrResultUpdate): Promise<void> {
+	const resultWindow = await WebviewWindow.getByLabel(OCR_RESULT_WINDOW_LABEL)
+	if (!resultWindow) {
+		throw new Error(OCR_RESULT_WINDOW_NOT_FOUND_ERROR)
+	}
+	await resultWindow.show()
+	await emitTo(OCR_RESULT_WINDOW_LABEL, OCR_RESULT_UPDATE_EVENT, update)
+}
+
+function getOcrFailureMessage(cause: unknown): string {
+	if (cause instanceof Error && cause.message) return cause.message
+	return OCR_RESULT_FAILURE_TEXT
+}
+
 function ScreenCapture() {
 	const [screenshot, setScreenshot] = useState<string | null>(CAPTURE_EMPTY_SELECTION)
 	const [selection, setSelection] = useState<Region | null>(CAPTURE_EMPTY_SELECTION)
@@ -330,7 +358,7 @@ function ScreenCapture() {
 
 		captureActive.current = true
 		setBusy(true)
-		let indicatorActive = false
+		let resultWindowOpened = false
 		try {
 			const croppedImage = await cropImage(
 				screenshot ?? EMPTY_STRING,
@@ -347,8 +375,8 @@ function ScreenCapture() {
 			setScreenshot(CAPTURE_EMPTY_SELECTION)
 			setSelection(CAPTURE_EMPTY_SELECTION)
 
-			await invoke(LOADING_INDICATOR_COMMAND, { active: true })
-			indicatorActive = true
+			await updateOcrResultWindow({ status: OCR_RESULT_STATUS.loading })
+			resultWindowOpened = true
 			const formData = new FormData()
 			formData.append(OCR_FILE_FIELD, croppedImage, OCR_FILE_NAME)
 			const response = await fetch(OCR_API_URL, {
@@ -359,21 +387,19 @@ function ScreenCapture() {
 				throw new Error(SCREEN_CAPTURE_OCR_ERROR)
 			}
 			const recognizedText = getOcrText(await response.json())
-			try {
-				await navigator.clipboard.writeText(recognizedText)
-			} catch (clipboardError) {
-				console.error(SCREEN_CAPTURE_CLIPBOARD_ERROR, clipboardError)
-				throw clipboardError
-			}
-			await invoke(LOADING_INDICATOR_COMMAND, { active: false })
-			indicatorActive = false
+			await updateOcrResultWindow({
+				status: OCR_RESULT_STATUS.success,
+				text: postProcessOcrText(recognizedText),
+			})
 		} catch (captureError) {
-			if (indicatorActive) {
+			if (resultWindowOpened) {
 				try {
-					await invoke(LOADING_INDICATOR_COMMAND, { active: false })
-					indicatorActive = false
-				} catch (loadingError) {
-					console.error(SCREEN_CAPTURE_LOADING_ERROR, loadingError)
+					await updateOcrResultWindow({
+						status: OCR_RESULT_STATUS.error,
+						message: getOcrFailureMessage(captureError),
+					})
+				} catch (windowError) {
+					console.error(OCR_RESULT_WINDOW_ERROR, windowError)
 				}
 			}
 			if (selectionActive.current) {
@@ -388,15 +414,10 @@ function ScreenCapture() {
 			}
 			setScreenshot(CAPTURE_EMPTY_SELECTION)
 			setSelection(CAPTURE_EMPTY_SELECTION)
-			await copyFailure(captureError)
-		} finally {
-			if (indicatorActive) {
-				try {
-					await invoke(LOADING_INDICATOR_COMMAND, { active: false })
-				} catch (loadingError) {
-					console.error(SCREEN_CAPTURE_LOADING_ERROR, loadingError)
-				}
+			if (!resultWindowOpened) {
+				console.error(SCREEN_CAPTURE_CAPTURE_ERROR, captureError)
 			}
+		} finally {
 			captureActive.current = false
 			setBusy(false)
 		}

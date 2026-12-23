@@ -4,11 +4,15 @@
   "description": "enables the default permissions",
   "windows": [
     "main",
-    "cursor-loading"
+    "cursor-loading",
+    "ocr-result"
   ],
   "permissions": [
     "core:default",
     "core:event:allow-listen",
+    "core:event:allow-emit-to",
+    "core:window:allow-hide",
+    "core:window:allow-show",
     "core:window:allow-set-icon",
     "core:window:allow-set-size",
     "core:window:allow-start-dragging"
