@@ -442,8 +442,8 @@ async fn capture_screen(window: WebviewWindow, app: AppHandle) -> Result<Capture
         previous_foreground_window: foreground_window_handle(),
     };
     {
-        let mut active_snapshot = app
-            .state::<CaptureWindowState>()
+        let capture_window_state = app.state::<CaptureWindowState>();
+        let mut active_snapshot = capture_window_state
             .snapshot
             .lock()
             .map_err(|_| constants::CAPTURE_WINDOW_STATE_LOCK_ERROR)?;
@@ -536,8 +536,8 @@ fn update_cursor_loading_position(window: &WebviewWindow) -> Result<(), String> 
 
 #[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux"))]
 fn start_cursor_loading_tracker(app: AppHandle) -> Result<(), String> {
-    let mut tracker = app
-        .state::<LoadingIndicatorState>()
+    let loading_indicator_state = app.state::<LoadingIndicatorState>();
+    let mut tracker = loading_indicator_state
         .tracker
         .lock()
         .map_err(|_| constants::CAPTURE_WINDOW_STATE_LOCK_ERROR)?;
