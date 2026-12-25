@@ -29,3 +29,7 @@ Vite automatically loads `.env.development` for `npm run dev` and `.env.producti
 ## Local data
 
 The starter index is saved under `nook-search.items.v1` in `localStorage`. Each record has an `id`, `title`, `detail`, `category`, `source`, `updated`, and `tags` field. Replace the starter records in `src/App.tsx` or seed that key with your own records.
+
+## Reading
+
+https://chatgpt.com/share/6b2e7e8c-62f4-83ea-8338-dd431b48c448
