@@ -2,12 +2,17 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { LogicalSize } from '@tauri-apps/api/dpi'
 import { listen } from '@tauri-apps/api/event'
-import { Check, ChevronDown, ChevronUp, GripVertical, LoaderCircle, Trash2 } from 'lucide-react'
+import { ArrowLeft, Check, ChevronDown, ChevronUp, GripVertical, LoaderCircle, Trash2 } from 'lucide-react'
 import logo from './assets/logo.png'
 import switchToAdditionMode from './assets/switch-to-addition-mode.png'
 import switchToSearchMode from './assets/switch-to-search-mode.png'
+import FeatureLauncher from './components/FeatureLauncher'
 import ScreenCapture from './components/ScreenCapture'
+import WaraqaFeature from './components/WaraqaFeature'
+import { createFeatureWindowIcon } from './featureWindowIcon'
 import {
+	APP_FEATURE,
+	APP_TITLE,
 	ADD_STATUS,
 	ADD_SUCCESS_DURATION_MS,
 	ABORT_ERROR_NAME,
@@ -26,6 +31,9 @@ import {
 	EMPTY_SEARCH_RESULTS,
 	EMPTY_STRING,
 	ENTER_KEY,
+	FEATURE_LAUNCHER_CLASSES,
+	FEATURE_LAUNCHER_TEXT,
+	FEATURE_TITLES,
 	FIRST_RESULTS_PAGE,
 	GLOBAL_SHORTCUT_EVENT,
 	GROUP_ROLE,
@@ -48,11 +56,13 @@ import {
 	WINDOW_DRAG_ICON_SIZE,
 	WINDOW_SIZE_SEPARATOR,
 	type AddStatus,
+	type AppFeature,
 	type SearchableItem,
 } from './constants'
 import './App.css'
 
 function App() {
+	const [activeFeature, setActiveFeature] = useState<AppFeature | null>(null)
 	const [query, setQuery] = useState(EMPTY_STRING)
 	const [items, setItems] = useState<SearchableItem[]>(EMPTY_SEARCH_RESULTS)
 	const [error, setError] = useState(EMPTY_STRING)
@@ -136,19 +146,29 @@ function App() {
 	useEffect(() => {
 		if (!(TAURI_INTERNALS_KEY in window)) return
 
-		const setWindowIcon = async () => {
+		let cancelled = false
+		const tauriWindow = getCurrentWindow()
+		const updateWindowAppearance = async () => {
 			try {
-				const response = await fetch(logo)
-				if (!response.ok) throw new Error(APP_TEXT.windowIconLoadError)
-				const iconBytes = new Uint8Array(await response.arrayBuffer())
-				await getCurrentWindow().setIcon(iconBytes)
+				await tauriWindow.setTitle(
+					activeFeature === null ? APP_TITLE : FEATURE_TITLES[activeFeature],
+				)
+			} catch (cause) {
+				console.error(APP_TEXT.windowTitleError, cause)
+			}
+			try {
+				const iconBytes = await createFeatureWindowIcon(logo, activeFeature)
+				if (!cancelled) await tauriWindow.setIcon(iconBytes)
 			} catch (cause) {
 				console.error(APP_TEXT.windowIconError, cause)
 			}
 		}
 
-		void setWindowIcon()
-	}, [])
+		void updateWindowAppearance()
+		return () => {
+			cancelled = true
+		}
+	}, [activeFeature])
 
 	useEffect(() => {
 		if (!(TAURI_INTERNALS_KEY in window)) return
@@ -268,9 +288,43 @@ function App() {
 		}
 	}
 
+	if (activeFeature === null) {
+		return (
+			<main
+				ref={appRef}
+				className={FEATURE_LAUNCHER_CLASSES.root}
+				dir={TEXT_DIRECTION}
+			>
+				<FeatureLauncher onSelect={setActiveFeature} />
+			</main>
+		)
+	}
+
+	if (activeFeature === APP_FEATURE.waraqa) {
+		return (
+			<main
+				ref={appRef}
+				className={FEATURE_LAUNCHER_CLASSES.root}
+				dir={TEXT_DIRECTION}
+			>
+				<WaraqaFeature onBack={() => setActiveFeature(null)} />
+				<ScreenCapture />
+			</main>
+		)
+	}
+
 	return (
 		<main ref={appRef} className={APP_CLASSES.root} dir={TEXT_DIRECTION}>
 			<div className={APP_CLASSES.searchBar}>
+				<button
+					className={APP_CLASSES.launcherButton}
+					type={BUTTON_TYPE}
+					aria-label={FEATURE_LAUNCHER_TEXT.back}
+					title={FEATURE_LAUNCHER_TEXT.back}
+					onClick={() => setActiveFeature(null)}
+				>
+					<ArrowLeft aria-hidden={DECORATIVE_ICON_HIDDEN} />
+				</button>
 				<button
 				  className={APP_CLASSES.searchButton}
 				  type={BUTTON_TYPE}
@@ -538,7 +592,6 @@ function App() {
 				  )}
 				</section>
 			)}
-			<ScreenCapture />
 		</main>
 	)
 }
