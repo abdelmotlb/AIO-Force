@@ -1,43 +1,71 @@
-
-name: Download Rust Dependencies
+name: Build Tauri app
 
 on:
+  push:
+  pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
-  download-dependencies:
+  build-windows:
     runs-on: windows-latest
 
     steps:
-      - name: Checkout repository
+      - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Install Rust
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Set up Rust
         uses: dtolnay/rust-toolchain@stable
 
-      - name: Update lock file and fetch dependencies
-        working-directory: src-tauri
+      - name: Install frontend dependencies
+        run: npm ci
+        working-directory: frontend
+
+      - name: Vendor Rust dependencies
+        run: cargo vendor --locked vendor
+        working-directory: frontend/src-tauri
+
+      - name: Configure Cargo to use vendored dependencies
         shell: pwsh
         run: |
-          cargo generate-lockfile
-          cargo fetch
+          New-Item -ItemType Directory -Force .cargo | Out-Null
+          @'
+          [source.crates-io]
+          replace-with = "vendored-sources"
 
-      - name: Package Cargo cache
-        shell: pwsh
-        run: |
-          $cargoHome = "$env:USERPROFILE\.cargo"
+          [source.vendored-sources]
+          directory = "vendor"
+          '@ | Set-Content -Path .cargo/config.toml -Encoding ascii
+        working-directory: frontend/src-tauri
 
-          New-Item -ItemType Directory -Force "$cargoHome\registry" | Out-Null
-          New-Item -ItemType Directory -Force "$cargoHome\git" | Out-Null
-
-          Compress-Archive `
-            -Path "$cargoHome\registry", "$cargoHome\git" `
-            -DestinationPath "$env:GITHUB_WORKSPACE\cargo-cache.zip" `
-            -CompressionLevel Optimal
-
-      - name: Upload Cargo cache
+      - name: Upload offline Rust bundle
         uses: actions/upload-artifact@v4
         with:
-          name: rust-dependencies-windows
-          path: cargo-cache.zip
-          retention-days: 1
+          name: tauri-rust-offline
+          path: |
+            frontend/src-tauri/Cargo.toml
+            frontend/src-tauri/Cargo.lock
+            frontend/src-tauri/.cargo/config.toml
+            frontend/src-tauri/vendor
+          include-hidden-files: true
+          if-no-files-found: error
+
+      - name: Build Tauri app
+        run: npm run tauri:build
+        working-directory: frontend
+
+      - name: Upload Windows installers
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-installers
+          path: frontend/src-tauri/target/release/bundle/**
+          if-no-files-found: error
