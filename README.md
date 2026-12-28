@@ -33,3 +33,4 @@ The starter index is saved under `nook-search.items.v1` in `localStorage`. Each 
 ## Reading
 
 https://chatgpt.com/share/6b2e7e8c-62f4-83ea-8338-dd431b48c448
+https://chatgpt.com/s/t_6b328c0b12748191a99e1828058d6a1b
