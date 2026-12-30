@@ -28,9 +28,9 @@
         "devtools": true
       },
       {
-        "label": "cursor-loading",
-        "title": "Loading",
-        "url": "index.html?window=cursor-loading",
+        "label": "textify-loading",
+        "title": "Textify Processing",
+        "url": "index.html?window=textify-loading",
         "width": 44,
         "height": 44,
         "resizable": false,
@@ -45,12 +45,13 @@
         "transparent": true
       },
       {
-        "label": "ocr-result",
-        "title": "OCR Result",
-        "url": "index.html?window=ocr-result",
+        "label": "textify-result",
+        "title": "Textify Result",
+        "url": "index.html?window=textify-result",
         "width": 480,
         "height": 360,
-        "resizable": false,
+        "minWidth": 320,
+        "resizable": true,
         "visible": false,
         "decorations": false,
         "alwaysOnTop": true,

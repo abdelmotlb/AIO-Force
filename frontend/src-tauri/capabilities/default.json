@@ -4,8 +4,8 @@
   "description": "enables the default permissions",
   "windows": [
     "main",
-    "cursor-loading",
-    "ocr-result"
+    "textify-loading",
+    "textify-result"
   ],
   "permissions": [
     "core:default",
