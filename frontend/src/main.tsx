@@ -2,28 +2,27 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
-import CursorLoadingIndicator from './components/CursorLoadingIndicator'
-import OcrResultWindow from './components/OcrResultWindow'
+import TextifyLoadingIndicator from './features/textify/TextifyLoadingIndicator'
+import TextifyResultWindow from './features/textify/TextifyResultWindow'
 import {
-  CURSOR_LOADING_WINDOW_QUERY,
-  CURSOR_LOADING_WINDOW_VALUE,
-  OCR_RESULT_WINDOW_QUERY,
-  OCR_RESULT_WINDOW_VALUE,
-} from './constants'
+  TEXTIFY_LOADING_WINDOW_VALUE,
+  TEXTIFY_RESULT_WINDOW_VALUE,
+  TEXTIFY_WINDOW_QUERY,
+} from './features/textify/constants'
 
-const isCursorLoadingWindow = new URLSearchParams(window.location.search).get(
-  CURSOR_LOADING_WINDOW_QUERY,
-) === CURSOR_LOADING_WINDOW_VALUE
-const isOcrResultWindow = new URLSearchParams(window.location.search).get(
-  OCR_RESULT_WINDOW_QUERY,
-) === OCR_RESULT_WINDOW_VALUE
+const isTextifyLoadingWindow = new URLSearchParams(window.location.search).get(
+  TEXTIFY_WINDOW_QUERY,
+) === TEXTIFY_LOADING_WINDOW_VALUE
+const isTextifyResultWindow = new URLSearchParams(window.location.search).get(
+  TEXTIFY_WINDOW_QUERY,
+) === TEXTIFY_RESULT_WINDOW_VALUE
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    {isOcrResultWindow
-      ? <OcrResultWindow />
-      : isCursorLoadingWindow
-        ? <CursorLoadingIndicator />
+    {isTextifyResultWindow
+      ? <TextifyResultWindow />
+      : isTextifyLoadingWindow
+        ? <TextifyLoadingIndicator />
         : <App />}
   </StrictMode>,
 )

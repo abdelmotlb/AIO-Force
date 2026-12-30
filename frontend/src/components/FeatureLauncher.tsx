@@ -30,55 +30,55 @@ function FeatureLauncher({ onSelect }: FeatureLauncherProps) {
 					alt={EMPTY_STRING}
 					aria-hidden={DECORATIVE_ICON_HIDDEN}
 				/>
-				<div>
-					<h1 id={FEATURE_LAUNCHER_TITLE_ID} className={FEATURE_LAUNCHER_CLASSES.title}>
-						{APP_TITLE}
-					</h1>
-					<p className={FEATURE_LAUNCHER_CLASSES.description}>
-						{FEATURE_LAUNCHER_TEXT.description}
-					</p>
-				</div>
+				<h1 id={FEATURE_LAUNCHER_TITLE_ID} className={FEATURE_LAUNCHER_CLASSES.title}>
+					{APP_TITLE}
+				</h1>
+				<p className={FEATURE_LAUNCHER_CLASSES.description}>
+					{FEATURE_LAUNCHER_TEXT.description}
+				</p>
 			</header>
-			<h2 className={FEATURE_LAUNCHER_CLASSES.title}>
-				{FEATURE_LAUNCHER_TEXT.title}
-			</h2>
-			<div className={FEATURE_LAUNCHER_CLASSES.options}>
-				<button
-					className={FEATURE_LAUNCHER_CLASSES.option}
-					type={BUTTON_TYPE}
-					onClick={() => onSelect(APP_FEATURE.search)}
-				>
-					<Search
-						className={FEATURE_LAUNCHER_CLASSES.optionIcon}
-						aria-hidden={DECORATIVE_ICON_HIDDEN}
-					/>
-					<span className={FEATURE_LAUNCHER_CLASSES.optionCopy}>
-						<strong className={FEATURE_LAUNCHER_CLASSES.optionTitle}>
-							{FEATURE_TITLES[APP_FEATURE.search]}
-						</strong>
-						<span className={FEATURE_LAUNCHER_CLASSES.optionDescription}>
-							{FEATURE_LAUNCHER_TEXT.searchDescription}
+			<div className={FEATURE_LAUNCHER_CLASSES.optionPanel}>
+				<h2 className={FEATURE_LAUNCHER_CLASSES.title}>
+					{FEATURE_LAUNCHER_TEXT.title}
+				</h2>
+				<div className={FEATURE_LAUNCHER_CLASSES.options}>
+					<button
+						className={FEATURE_LAUNCHER_CLASSES.option}
+						type={BUTTON_TYPE}
+						onClick={() => onSelect(APP_FEATURE.search)}
+					>
+						<Search
+							className={FEATURE_LAUNCHER_CLASSES.optionIcon}
+							aria-hidden={DECORATIVE_ICON_HIDDEN}
+						/>
+						<span className={FEATURE_LAUNCHER_CLASSES.optionCopy}>
+							<strong className={FEATURE_LAUNCHER_CLASSES.optionTitle}>
+								{FEATURE_TITLES[APP_FEATURE.search]}
+							</strong>
+							<span className={FEATURE_LAUNCHER_CLASSES.optionDescription}>
+								{FEATURE_LAUNCHER_TEXT.searchDescription}
+							</span>
 						</span>
-					</span>
-				</button>
-				<button
-					className={FEATURE_LAUNCHER_CLASSES.option}
-					type={BUTTON_TYPE}
-					onClick={() => onSelect(APP_FEATURE.waraqa)}
-				>
-					<ScanLine
-						className={FEATURE_LAUNCHER_CLASSES.optionIcon}
-						aria-hidden={DECORATIVE_ICON_HIDDEN}
-					/>
-					<span className={FEATURE_LAUNCHER_CLASSES.optionCopy}>
-						<strong className={FEATURE_LAUNCHER_CLASSES.optionTitle}>
-							{FEATURE_TITLES[APP_FEATURE.waraqa]}
-						</strong>
-						<span className={FEATURE_LAUNCHER_CLASSES.optionDescription}>
-							{FEATURE_LAUNCHER_TEXT.waraqaDescription}
+					</button>
+					<button
+						className={FEATURE_LAUNCHER_CLASSES.option}
+						type={BUTTON_TYPE}
+						onClick={() => onSelect(APP_FEATURE.textify)}
+					>
+						<ScanLine
+							className={FEATURE_LAUNCHER_CLASSES.optionIcon}
+							aria-hidden={DECORATIVE_ICON_HIDDEN}
+						/>
+						<span className={FEATURE_LAUNCHER_CLASSES.optionCopy}>
+							<strong className={FEATURE_LAUNCHER_CLASSES.optionTitle}>
+								{FEATURE_TITLES[APP_FEATURE.textify]}
+							</strong>
+							<span className={FEATURE_LAUNCHER_CLASSES.optionDescription}>
+								{FEATURE_LAUNCHER_TEXT.textifyDescription}
+							</span>
 						</span>
-					</span>
-				</button>
+					</button>
+				</div>
 			</div>
 		</section>
 	)

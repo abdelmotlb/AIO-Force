@@ -1,6 +1,6 @@
 # AIO Force
 
-A compact, always-on-top Tauri search panel for notes, links, and tasks. Results filter as you type and are stored locally in the browser's `localStorage`; no data is sent to a server.
+A Tauri desktop app that opens with a feature launcher. **Search** opens the searchable-sentences panel, while **Textify** reads the latest image from the clipboard and sends it to the OCR service when you press `F7` or `Ctrl+Alt+C`. Selecting a feature reuses the main window and updates its taskbar icon with a feature badge; OCR results continue to appear in the auxiliary result window.
 
 ## Run
 
