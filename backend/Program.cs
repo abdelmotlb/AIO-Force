@@ -1,10 +1,22 @@
 using SearchBackend.Features.SearchableItems.Repositories;
 using SearchBackend.Features.SearchableItems.Services;
 using SearchBackend.Features.SearchableItems.Persistence;
+using SearchBackend.Features.Textify;
+using SearchBackend.Features.Textify.Services;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
+var textifyOcrServiceUrl = builder.Configuration[TextifyOcrConstants.ServiceUrlConfigurationKey];
+if (!Uri.TryCreate(textifyOcrServiceUrl, UriKind.Absolute, out var textifyOcrServiceUri)
+    || (textifyOcrServiceUri.Scheme != Uri.UriSchemeHttp
+        && textifyOcrServiceUri.Scheme != Uri.UriSchemeHttps))
+{
+    throw new InvalidOperationException(TextifyOcrConstants.InvalidServiceUrlConfigurationError);
+}
+builder.Services.AddHttpClient<ITextifyOcrService, TextifyOcrService>(client =>
+    client.BaseAddress = textifyOcrServiceUri);
+
 var corsOrigins = builder.Configuration["SearchBackend:CorsOrigins"]?
     .Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
     ?? ["http://localhost:1420", "http://127.0.0.1:1420", "http://localhost:5173", "tauri://localhost", "http://tauri.localhost", "https://tauri.localhost"];
